@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://diwali-card-maker.netlify.app/sitemap.xml

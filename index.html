@@ -2,12 +2,116 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="./src/assets/diwali-card-maker-favicon.png">
-    <title>Diwali Card Maker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Diwali Card Maker – Free Diwali Greeting Cards with AI Wishes</title>
+    <meta
+      name="description"
+      content="Make a beautiful Diwali greeting card on your phone in a minute. Pick a design, write wishes with AI in English or Hindi, add photos and stickers, and share on WhatsApp. Free, no sign-up."
+    />
+    <link rel="canonical" href="https://diwali-card-maker.netlify.app/" />
+    <meta name="theme-color" content="#5b1a7a" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph / social previews (WhatsApp, Facebook, X) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Diwali Card Maker" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content="Diwali Card Maker – Free Diwali Greeting Cards with AI Wishes" />
+    <meta
+      property="og:description"
+      content="Make a beautiful Diwali card on your phone in a minute and share it on WhatsApp. AI wishes in English & Hindi. Free."
+    />
+    <meta property="og:url" content="https://diwali-card-maker.netlify.app/" />
+    <meta property="og:image" content="https://diwali-card-maker.netlify.app/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A Diwali greeting card with diyas made with Diwali Card Maker" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Diwali Card Maker – Free Diwali Greeting Cards with AI Wishes" />
+    <meta
+      name="twitter:description"
+      content="Make a beautiful Diwali card on your phone in a minute and share it on WhatsApp. AI wishes in English & Hindi. Free."
+    />
+    <meta name="twitter:image" content="https://diwali-card-maker.netlify.app/og-image.jpg" />
+
+    <!-- Fonts used on the cards (kept in sync with src/data/fonts.js) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Dancing+Script:wght@400;700&family=Great+Vibes&family=Kalam:wght@400;700&family=Lobster&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;600;700&family=Tiro+Devanagari+Hindi&family=Yatra+One&display=swap"
+    />
+    <link rel="preload" as="image" href="/templates/diwali-template-bg-img-1.jpg" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "Diwali Card Maker",
+            "url": "https://diwali-card-maker.netlify.app/",
+            "description": "Free online Diwali greeting card maker for phones, with AI-written wishes in English and Hindi, photo upload, stickers and WhatsApp sharing.",
+            "applicationCategory": "DesignApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "inLanguage": ["en", "hi"],
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+            "author": { "@type": "Person", "name": "Ikbal Hussain", "url": "https://github.com/ikbal-hussain" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is the Diwali Card Maker free?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is completely free, with no sign-up and no watermark on your card." }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I send my Diwali card on WhatsApp?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Tap “Share card” on your phone and choose WhatsApp. The finished image is attached automatically. On a computer, tap “Download card” and attach the image in WhatsApp Web." }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I write my Diwali wishes in Hindi?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. Type in Hindi, pick a Hindi font, or ask the AI to write your wishes in Hindi or Hinglish." }
+              },
+              {
+                "@type": "Question",
+                "name": "Are my photos uploaded anywhere?",
+                "acceptedAnswer": { "@type": "Answer", "text": "No. Photos are processed on your device and are never uploaded. Only the AI wish writer sends the recipient's name you type." }
+              },
+              {
+                "@type": "Question",
+                "name": "What size is the downloaded card?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Cards are saved as a sharp 1080 × 1440 pixel JPG, perfect for WhatsApp, Instagram stories and printing." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown to crawlers and to anyone with JavaScript off; replaced by the app. -->
+      <main style="max-width:640px;margin:0 auto;padding:24px;font-family:system-ui,sans-serif">
+        <h1>Diwali Card Maker – free Diwali greeting cards</h1>
+        <p>
+          Make a personalised Diwali greeting card on your phone in a minute. Choose a festive design with diyas, rangoli
+          and mandalas, let AI write your Diwali wishes in English, Hindi or Hinglish, add a family photo and stickers,
+          then share the card straight to WhatsApp. Free, no sign-up, no watermark.
+        </p>
+        <p><a href="/templates">Browse Diwali card designs</a> · <a href="/features">Features &amp; FAQ</a></p>
+        <noscript><p>Please turn on JavaScript to design your card.</p></noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

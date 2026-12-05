@@ -1,32 +1,31 @@
-import React from 'react';
-import '../styles/Footer.css';
-import { FaLinkedinIn, FaInstagram, FaTwitter, FaGithub } from 'react-icons/fa';
+import { Link } from "react-router-dom";
+import { FaLinkedinIn, FaInstagram, FaTwitter, FaGithub } from "react-icons/fa";
 
-function Footer() {
+const SOCIAL = [
+  ["https://github.com/ikbal-hussain", FaGithub, "GitHub"],
+  ["https://www.linkedin.com/in/ikbal-hussain-web-developer", FaLinkedinIn, "LinkedIn"],
+  ["https://instagram.com/real_ikbal_hussain", FaInstagram, "Instagram"],
+  ["https://twitter.com/ikbalhssn", FaTwitter, "Twitter"],
+];
+
+export default function Footer() {
   return (
     <footer className="footer">
-      <div className="footer-content">
-        <div className="footer-left">
-          <p>&copy; 2024 Diwali Card Maker. All rights reserved.</p>
-          <p>Made with ❤️ by Ikbal Hussain</p>
-        </div>
-        <div className="footer-right">
-          <a href="https://github.com/ikbal-hussain" target="_blank" rel="noopener noreferrer">
-            <FaGithub className="social-icon" />
+      <nav aria-label="Footer" className="footer-links">
+        <Link to="/">Make a card</Link>
+        <Link to="/templates">Diwali card designs</Link>
+        <Link to="/features">Features &amp; FAQ</Link>
+      </nav>
+      <div className="footer-social">
+        {SOCIAL.map(([href, Icon, label]) => (
+          <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+            <Icon />
           </a>
-          <a href="https://www.linkedin.com/in/ikbal-hussain-web-developer" target="_blank" rel="noopener noreferrer">
-            <FaLinkedinIn className="social-icon" />
-          </a>
-          <a href="https://instagram.com/real_ikbal_hussain" target="_blank" rel="noopener noreferrer">
-            <FaInstagram className="social-icon" />
-          </a>
-          <a href="https://twitter.com/ikbalhssn" target="_blank" rel="noopener noreferrer">
-            <FaTwitter className="social-icon" />
-          </a>
-        </div>
+        ))}
       </div>
+      <p>
+        © {new Date().getFullYear()} Diwali Card Maker · Made with ❤️ by Ikbal Hussain
+      </p>
     </footer>
   );
 }
-
-export default Footer;
