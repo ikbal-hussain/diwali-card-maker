@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { FaWhatsapp, FaDownload, FaUndo, FaVolumeUp, FaVolumeMute } from "react-icons/fa";
+import { FaWhatsapp, FaDownload, FaUndo } from "react-icons/fa";
 import CardStage from "../components/CardStage";
 import TextPanel from "../components/TextPanel";
 import SelectionBar from "../components/SelectionBar";
@@ -16,15 +16,6 @@ const TABS = [
   ["stickers", "Stickers"],
   ["photo", "Photo"],
 ];
-const SOUND_KEY = "diwali-card:sound";
-// Storage can throw (blocked cookies, some in-app browsers); never crash on it.
-const readSound = () => {
-  try {
-    return localStorage.getItem(SOUND_KEY) === "on";
-  } catch {
-    return false;
-  }
-};
 
 export default function EditorPage({ cardApi }) {
   useSeo({
@@ -40,9 +31,7 @@ export default function EditorPage({ cardApi }) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [celebrate, setCelebrate] = useState(0);
-  const [soundOn, setSoundOn] = useState(readSound);
   const [shareReady] = useState(canShareFiles);
-  const audio = useRef(null);
   const cache = useRef({ card: null, blob: null });
   const panelRef = useRef(null);
 
@@ -73,29 +62,7 @@ export default function EditorPage({ cardApi }) {
     return blob;
   };
 
-  const party = useCallback(() => {
-    setCelebrate((n) => n + 1);
-    if (soundOn) {
-      audio.current ??= new Audio("/sounds/firecracker.mp3");
-      audio.current.currentTime = 0;
-      audio.current.play().catch(() => {});
-    }
-  }, [soundOn]);
-
-  const toggleSound = () => {
-    const next = !soundOn;
-    setSoundOn(next);
-    try {
-      localStorage.setItem(SOUND_KEY, next ? "on" : "off");
-    } catch {
-      /* not persisted; fine */
-    }
-    if (next) {
-      audio.current ??= new Audio("/sounds/firecracker.mp3");
-      audio.current.currentTime = 0;
-      audio.current.play().catch(() => {});
-    }
-  };
+  const party = useCallback(() => setCelebrate((n) => n + 1), []);
 
   const download = async () => {
     setSelectedId(null);
@@ -230,10 +197,6 @@ export default function EditorPage({ cardApi }) {
               }}
             >
               Start over
-            </button>
-            <span className="spacer" />
-            <button className="icon-btn" onClick={toggleSound} aria-pressed={soundOn} aria-label={soundOn ? "Sound on" : "Sound off"}>
-              {soundOn ? <FaVolumeUp /> : <FaVolumeMute />}
             </button>
           </div>
         )}

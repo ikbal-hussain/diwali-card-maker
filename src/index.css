@@ -350,9 +350,6 @@ button:disabled {
   max-width: 420px;
   min-height: 52px;
 }
-.stage-tools .spacer {
-  flex: 1;
-}
 .stage-tip {
   text-align: center;
   margin: -4px 0 8px;
