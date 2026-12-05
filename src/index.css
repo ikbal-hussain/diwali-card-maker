@@ -858,31 +858,51 @@ input[type="range"] {
     font-size: 15px;
     padding: 6px 14px;
   }
+  /* Two columns: the card (with its actions) stays in view on the left,
+     the editing tools sit in a panel on the right. */
   .editor {
-    max-width: 1100px;
+    --card-w: max(220px, min(100%, calc((100vh - var(--nav-h) - 240px) * 0.75), 440px));
+    max-width: 1120px;
     display: grid;
-    grid-template-columns: minmax(340px, 1fr) minmax(380px, 460px);
+    grid-template-columns: minmax(340px, 1fr) minmax(400px, 480px);
     grid-template-areas:
       "stage panel"
-      "stage panel";
-    gap: 32px;
+      "stage how";
+    grid-template-rows: auto 1fr;
+    column-gap: 40px;
     align-items: start;
-    padding: 24px 24px 120px;
+    padding: 24px 24px 48px;
   }
   .editor-stage {
     grid-area: stage;
     position: sticky;
     top: calc(var(--nav-h) + 16px);
   }
-  .editor-panel {
-    grid-area: panel;
-    margin-top: 0;
-  }
   .editor-title {
     font-size: 24px;
   }
   .stage-frame {
-    width: min(100%, calc((100vh - var(--nav-h) - 200px) * 0.75), 440px);
+    width: var(--card-w);
+  }
+  .stage-tools,
+  .selection-bar {
+    width: var(--card-w);
+    max-width: none;
+  }
+  .editor-panel {
+    grid-area: panel;
+    margin-top: 0;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 14px 18px 18px;
+    box-shadow: 0 8px 28px rgba(60, 10, 80, 0.08);
+  }
+  .editor-panel .panel {
+    padding: 16px 0 0;
+  }
+  .editor-panel .text-block {
+    background: var(--cream);
   }
   .template-strip {
     grid-auto-flow: row;
@@ -890,17 +910,63 @@ input[type="range"] {
     grid-auto-columns: auto;
     overflow: visible;
   }
+  /* On computers the Download / Share buttons sit right under the card. */
   .action-bar {
-    left: auto;
-    right: max(24px, calc((100vw - 1100px) / 2 + 24px));
-    bottom: 20px;
-    width: 460px;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    box-shadow: 0 8px 24px rgba(60, 10, 80, 0.18);
+    position: static;
+    width: var(--card-w);
+    margin: 6px auto 0;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+    border: 0;
+  }
+  .action-buttons {
+    max-width: none;
   }
   .how-it-works {
-    grid-column: 1 / -1;
+    grid-area: how;
+    margin-top: 32px;
+  }
+  .how-it-works h2 {
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+  .how-it-works ol {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .how-it-works li {
+    counter-increment: step;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .how-it-works li::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 10px;
+    border-radius: 50%;
+    background: var(--saffron);
+    color: #fff;
+    font-weight: 700;
+  }
+  /* The AI helper opens as a centred dialog instead of a bottom sheet. */
+  .sheet-backdrop {
+    align-items: center;
+    padding: 24px;
+  }
+  .sheet {
+    border-radius: 20px;
+    padding: 20px 22px;
+    max-height: calc(100vh - 48px);
+    animation: fade 0.2s ease;
   }
   .template-grid {
     grid-template-columns: repeat(4, 1fr);
@@ -913,6 +979,76 @@ input[type="range"] {
   }
   .footer {
     padding-bottom: 24px;
+  }
+}
+
+/* Wording for mouse users ("click" instead of "tap"). Phones keep the touch text. */
+.only-mouse {
+  display: none;
+}
+
+/* Mouse / trackpad niceties on computers. Touch screens don't match this query. */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .only-touch {
+    display: none;
+  }
+  .only-mouse {
+    display: inline;
+  }
+  .btn,
+  .tab,
+  .chip,
+  .sticker-btn,
+  .template-thumb,
+  .template-card .card-stage,
+  .icon-btn {
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-primary:hover:not(:disabled),
+  .btn-ai:hover:not(:disabled) {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+  .btn-ghost:hover:not(:disabled),
+  .icon-btn:hover:not(:disabled) {
+    background: #f6ecfa;
+  }
+  /* keep the press feedback while hovering (must come after the hover lift) */
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn-link:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+  .tab:not(.active):hover {
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .chip:not(.active):hover {
+    border-color: var(--purple-2);
+  }
+  .sticker-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--saffron);
+    box-shadow: 0 4px 12px rgba(255, 122, 26, 0.18);
+  }
+  .template-thumb:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(60, 10, 80, 0.22);
+  }
+  .template-card:hover .card-stage {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 32px rgba(60, 10, 80, 0.32);
+  }
+  .card-stage.interactive .card-el:not(.selected):hover {
+    outline: 1px dashed rgba(255, 255, 255, 0.7);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .navbar nav a:not(.active):hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .footer a:hover {
+    text-decoration: underline;
   }
 }
 
