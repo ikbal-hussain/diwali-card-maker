@@ -137,7 +137,10 @@ export default function EditorPage({ cardApi }) {
     const onKey = (e) => {
       const t = e.target;
       if (t instanceof Element && t.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
-      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
+      // While a pop-up (the AI sheet) is open, never edit the card hidden behind it.
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      // e.code also works on Hindi / other non-Latin keyboard layouts.
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && (e.code === "KeyZ" || e.key.toLowerCase() === "z")) {
         e.preventDefault();
         cardApi.undo();
         return;
@@ -145,7 +148,9 @@ export default function EditorPage({ cardApi }) {
       if (!selected || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "Escape") {
         setSelectedId(null);
-      } else if (e.key === "Delete" || e.key === "Backspace") {
+      } else if (e.key === "Delete" || (e.key === "Backspace" && selected.type !== "text")) {
+        // Backspace on a selected title/message is usually meant as "erase a letter",
+        // so it only removes stickers and photos; Delete removes anything.
         e.preventDefault();
         cardApi.removeElement(selected.id);
         setSelectedId(null);
@@ -154,8 +159,9 @@ export default function EditorPage({ cardApi }) {
         const step = e.shiftKey ? 10 : 2;
         const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
         const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
-        if (!e.repeat) cardApi.checkpoint(); // one undo step per press / hold
         const { x, y } = clampPosition(selected, selected.x + dx, selected.y + dy);
+        if (x === selected.x && y === selected.y) return; // at the edge: no empty undo step
+        if (!e.repeat) cardApi.checkpoint(); // one undo step per press / hold
         cardApi.updateElement(selected.id, { x, y }, { commit: false });
       }
     };

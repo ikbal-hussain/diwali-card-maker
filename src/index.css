@@ -861,7 +861,7 @@ input[type="range"] {
   /* Two columns: the card (with its actions) stays in view on the left,
      the editing tools sit in a panel on the right. */
   .editor {
-    --card-w: min(100%, calc((100vh - var(--nav-h) - 240px) * 0.75), 440px);
+    --card-w: max(220px, min(100%, calc((100vh - var(--nav-h) - 240px) * 0.75), 440px));
     max-width: 1120px;
     display: grid;
     grid-template-columns: minmax(340px, 1fr) minmax(400px, 480px);
@@ -1012,6 +1012,10 @@ input[type="range"] {
   .btn-ghost:hover:not(:disabled),
   .icon-btn:hover:not(:disabled) {
     background: #f6ecfa;
+  }
+  /* keep the press feedback while hovering (must come after the hover lift) */
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
   }
   .btn-link:hover:not(:disabled) {
     text-decoration: underline;
