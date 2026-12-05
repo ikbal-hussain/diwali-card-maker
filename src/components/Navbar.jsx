@@ -1,39 +1,21 @@
-// src/components/Navbar.js
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import '../styles/Navbar.css';
-import logo from '../assets/diwali-card-maker-logo.png';
+import { Link, NavLink } from "react-router-dom";
+import logo from "../assets/logo-64.png";
 
-function Navbar() {
-  const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const toggleMenu = () => {
-    setMenuOpen(!menuOpen);
-  };
-
+export default function Navbar() {
   return (
-    <nav className="navbar">
-      <div className="navbar-logo" onClick={() => navigate('/')}>
-        <img src={logo} alt="Diwali Card Maker" />
-        <h3>Diwali Card Maker</h3>
-      </div>
-
-      {/* Hamburger icon, only for mobile */}
-      <div className="navbar-hamburger" onClick={toggleMenu}>
-        <span className="hamburger-line"></span>
-        <span className="hamburger-line"></span>
-        <span className="hamburger-line"></span>
-      </div>
-
-      {/* Navbar Links */}
-      <ul className={`navbar-links ${menuOpen ? 'open' : ''}`}>
-        <li><Link to="/" onClick={toggleMenu}>Home</Link></li>
-        <li><Link to="/templates" onClick={toggleMenu}>Templates</Link></li>
-        <li><Link to="/features" onClick={toggleMenu}>Features</Link></li>
-      </ul>
-    </nav>
+    <header className="navbar">
+      <Link to="/" className="brand" aria-label="Diwali Card Maker home">
+        <img src={logo} alt="" width="32" height="32" />
+        <span className="brand-long">Diwali Card Maker</span>
+        <span className="brand-short">Diwali Cards</span>
+      </Link>
+      <nav aria-label="Main">
+        <NavLink to="/" end>
+          Create
+        </NavLink>
+        <NavLink to="/templates">Designs</NavLink>
+        <NavLink to="/features">About</NavLink>
+      </nav>
+    </header>
   );
 }
-
-export default Navbar;

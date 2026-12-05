@@ -1,82 +1,46 @@
-# Diwali Greeting Card Maker
+# Diwali Card Maker
 
-A web application that allows users to design personalized Diwali greeting cards with interactive features. Users can select templates, customize text, add stickers and images, and create a unique greeting card to share with their loved ones.
+A free, mobile-first web app for making personalised Diwali greeting cards and sharing them on WhatsApp.
 
-## Table of Contents
-
-- [Features](#features)
-- [Preview](#desktop-view)
-- [Technologies Used](#technologies-used)
-- [Installation](#installation)
-- [Usage](#usage)
+**Live:** https://diwali-card-maker.netlify.app
 
 ## Features
-- **Template Selection**: Choose from a variety of card templates.
-- **Customizable Text with AI Assistance**: 
-  - Add personalized messages and titles with customizable fonts, sizes, colors, and styles (e.g., bold).
-  - Use AI-powered suggestions to generate message ideas and title suggestions based on the recipient.
-- **Recipient Prefill**: Pre-fills recipient name when generating a message if provided in the title.
-- **Drag and Drop Functionality**: Move text, stickers, and images freely around the card for a custom layout.
-- **Real-Time Preview**: See all changes live as you customize the card.
-- **Downloadable Card**: Generate the final customized card as an image file with the `Download` button.
-- **Responsive Design**: Works seamlessly on both desktop and mobile devices.
 
+- **Made for phones**: drag items with your finger, tap to resize or delete, and get undo plus auto-save.
+- **8 festive designs**, including a Hindi one. Switching designs keeps your own words and photos.
+- **AI wishes** (via OpenRouter) in English, Hindi or Hinglish, with a choice of tone and length.
+- **Fonts for English and Hindi** (Devanagari), plus colours, size, bold and a text shadow.
+- **Stickers** and **your own photos**, on the card or as the whole background. Photos never leave the device.
+- **Share** opens the phone's share sheet with the finished image (WhatsApp, Instagram…). **Save/Download** gives a 1080×1440 JPG.
+- **SEO**: per-page titles, descriptions and canonical URLs, Open Graph and Twitter cards, JSON-LD (WebApplication + FAQ), sitemap, robots.txt and a web app manifest.
 
-## Desktop View
+## Tech
 
-  ![View 1](https://github.com/ikbal-hussain/diwali-card-maker/blob/main/src/assets/Diwali-card-maker-screenshot-1.png)
+React 18 + Vite, React Router. The card is laid out in fixed "card units" (360×480). The on-screen preview and the
+exported image share the same text-wrapping code (`src/lib/cardRenderer.js`), so they match. The image is drawn
+with the Canvas API (no html2canvas).
 
+AI text comes from a Netlify Function (`netlify/functions/generate.mjs` → `server/generateGreeting.mjs`), which
+calls OpenRouter. The API key stays on the server.
 
-## Technologies Used
+## Run locally
 
-- **Frontend**: React.js, HTML, CSS
-- **Libraries**:
-  - `html2canvas`: For rendering the card as an image.
-  - `react-draggable`: For enabling drag-and-drop functionality.
-  - `axios`: For handling API calls to the AI suggestion feature.
-- **Version Control**: Git, GitHub
+```bash
+npm install
+cp .env.example .env      # add your OPENROUTER_API_KEY to use the AI button
+npm run dev               # http://localhost:5173 (the dev server also serves /api/generate)
+```
 
-## Installation
+`npm run lint` and `npm run build` should both pass.
 
-To set up the project locally, follow these steps:
+## Deploy (Netlify)
 
-1. **Clone the repository**:
+`netlify.toml` configures the build, the SPA fallback and the `/api/generate` function route.
+In Netlify → Site configuration → Environment variables, set:
 
-   ```bash
-   git clone https://github.com/ikbal-hussain/diwali-card-maker.git
-   cd diwali-card-maker
-   
-2. **Install dependencies**:
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `OPENROUTER_API_KEY` | yes, for AI | Create at https://openrouter.ai/settings/keys. Set a credit limit on the key. |
+| `OPENROUTER_MODEL` | no | Any OpenRouter model id. Default: `google/gemini-3.1-flash-lite`. |
 
-   ```bash
-   npm install
-  
-3. **Start the development server**:
-
-   ```bash
-   npm run dev
-
-## Usage
-
-1. **Launch the Application**:
-   - After following the installation steps, open your browser and open the deployed link or go to the development server URL (usually [http://localhost:3000](http://localhost:3000)) to access the Diwali Greeting Card Maker.
-
-2. **Select a Template**:
-   - Choose from a range of beautifully designed Diwali card templates on the homepage. Selecting a template will load it as the base for your greeting card.
-
-3. **Customize Text**:
-   - Click on any text field to edit it. You can type your own personalized messages or use the **AI Assistance** feature to get message suggestions based on the recipient and word count.
-   - Adjust text properties like font, size, color, and style (e.g., bold) to make your message visually appealing.
-
-5. **Move and Position Elements**:
-   - Use the drag-and-drop functionality to arrange components anywhere on the card. 
-
-6. **Preview Your Card**:
-   - The **Real-Time Preview** feature allows you to view all changes instantly, helping you see how the final card will look as you make adjustments.
-
-7. **Download the Card**:
-   - Once satisfied with your design, click the **Download** button. The card will be saved as an image file that you can easily share or print.
-
-8. **Responsive Design**:
-   - You can create and customize your greeting card on any device, whether it’s a desktop, tablet, or mobile phone, for a seamless experience.
-
+Without a key, the rest of the app works normally and the AI button shows a friendly "not set up" message.
