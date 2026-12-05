@@ -17,6 +17,14 @@ const TABS = [
   ["photo", "Photo"],
 ];
 const SOUND_KEY = "diwali-card:sound";
+// Storage can throw (blocked cookies, some in-app browsers); never crash on it.
+const readSound = () => {
+  try {
+    return localStorage.getItem(SOUND_KEY) === "on";
+  } catch {
+    return false;
+  }
+};
 
 export default function EditorPage({ cardApi }) {
   useSeo({
@@ -32,7 +40,7 @@ export default function EditorPage({ cardApi }) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [celebrate, setCelebrate] = useState(0);
-  const [soundOn, setSoundOn] = useState(() => localStorage.getItem(SOUND_KEY) === "on");
+  const [soundOn, setSoundOn] = useState(readSound);
   const [shareReady] = useState(canShareFiles);
   const audio = useRef(null);
   const cache = useRef({ card: null, blob: null });
@@ -77,7 +85,11 @@ export default function EditorPage({ cardApi }) {
   const toggleSound = () => {
     const next = !soundOn;
     setSoundOn(next);
-    localStorage.setItem(SOUND_KEY, next ? "on" : "off");
+    try {
+      localStorage.setItem(SOUND_KEY, next ? "on" : "off");
+    } catch {
+      /* not persisted; fine */
+    }
     if (next) {
       audio.current ??= new Audio("/sounds/firecracker.mp3");
       audio.current.currentTime = 0;
@@ -207,7 +219,14 @@ export default function EditorPage({ cardApi }) {
           {tab === "design" && <TemplatesPanel card={card} onPick={cardApi.applyTemplate} />}
           {tab === "text" && <TextPanel card={card} cardApi={cardApi} />}
           {tab === "stickers" && <StickersPanel onAdd={addAndSelect} />}
-          {tab === "photo" && <PhotoPanel card={card} onAddPhoto={addAndSelect} onSetBackground={cardApi.setBackground} />}
+          {tab === "photo" && (
+            <PhotoPanel
+              card={card}
+              onAddPhoto={addAndSelect}
+              onSetBackground={cardApi.setBackground}
+              photosNotSaved={cardApi.photosNotSaved}
+            />
+          )}
         </div>
       </section>
 

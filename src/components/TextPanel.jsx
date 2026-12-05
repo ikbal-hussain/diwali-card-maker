@@ -119,13 +119,7 @@ export default function TextPanel({ card, cardApi }) {
   const add = (tpl) => cardApi.addElement(tpl);
   const change = (role) => (patch, opts) => cardApi.updateRole(role, patch, opts);
 
-  const applyAi = ({ title: t, message: m }) => {
-    cardApi.checkpoint();
-    if (title) cardApi.updateRole("title", { text: t }, { commit: false });
-    else add({ ...DEFAULTS.title, text: t });
-    if (message) cardApi.updateRole("message", { text: m }, { commit: false });
-    else add({ ...DEFAULTS.message, text: m });
-  };
+  const applyAi = ({ title: t, message: m }) => cardApi.applyTexts({ title: t, message: m }, DEFAULTS);
 
   return (
     <div className="panel">

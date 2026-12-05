@@ -49,7 +49,7 @@ export function StickersPanel({ onAdd }) {
   );
 }
 
-export function PhotoPanel({ card, onAddPhoto, onSetBackground }) {
+export function PhotoPanel({ card, onAddPhoto, onSetBackground, photosNotSaved }) {
   const photoInput = useRef(null);
   const bgInput = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -99,6 +99,11 @@ export function PhotoPanel({ card, onAddPhoto, onSetBackground }) {
       {error && (
         <p className="form-error" role="alert">
           {error}
+        </p>
+      )}
+      {photosNotSaved && (
+        <p className="form-error" role="status">
+          Your photos are too big to keep if you close this page. Share or save your card before leaving.
         </p>
       )}
       <p className="hint">Photos stay on your phone. Nothing is uploaded.</p>

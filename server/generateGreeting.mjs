@@ -67,9 +67,11 @@ export async function generateGreeting(input, { apiKey, model, ip = "unknown" })
 
   const recipient = clean(input?.recipient, 60);
   const sender = clean(input?.sender, 40);
-  const language = LANGUAGES[input?.language] ? input.language : "english";
-  const tone = TONES[input?.tone] ? input.tone : "warm";
-  const length = LENGTHS[input?.length] ? input.length : "short";
+  const pick = (table, value, fallback) =>
+    typeof value === "string" && Object.hasOwn(table, value) ? value : fallback;
+  const language = pick(LANGUAGES, input?.language, "english");
+  const tone = pick(TONES, input?.tone, "warm");
+  const length = pick(LENGTHS, input?.length, "short");
 
   const system =
     "You write short Diwali greeting-card text. Reply with ONLY a JSON object: " +

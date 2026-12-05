@@ -28,14 +28,34 @@ export function useCard() {
     setCardState(next);
   }, []);
 
-  // Auto-save (debounced). Big uploaded photos can exceed the quota; then we
-  // simply skip saving rather than break the app.
+  const [photosNotSaved, setPhotosNotSaved] = useState(false);
+
+  // Auto-save (debounced). Uploaded photos are data URLs and can exceed the
+  // ~5MB quota; then we save the card without them (never a stale older copy)
+  // and tell the user photos won't survive a reload.
   useEffect(() => {
     const t = setTimeout(() => {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(card));
+        setPhotosNotSaved(false);
       } catch {
-        /* quota exceeded */
+        const withoutPhotos = {
+          ...card,
+          elements: card.elements.filter((el) => el.type !== "image"),
+          ...(card.customBackground
+            ? { background: getTemplate(card.templateId).background, customBackground: false }
+            : {}),
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(withoutPhotos));
+        } catch {
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch {
+            /* storage unavailable */
+          }
+        }
+        setPhotosNotSaved(true);
       }
     }, 400);
     return () => clearTimeout(t);
@@ -114,7 +134,7 @@ export function useCard() {
       update(
         (prev) => ({
           ...prev,
-          edited: true,
+          edited: prev.edited || "text" in patch,
           elements: prev.elements.map((el) => (el.role === role ? { ...el, ...patch } : el)),
         }),
         opts
@@ -128,6 +148,23 @@ export function useCard() {
       update((prev) => ({ ...prev, elements: [...prev.elements, withId] }));
       return withId.id;
     },
+    [update]
+  );
+
+  // Set title + message in ONE undo step, adding either if it was deleted.
+  const applyTexts = useCallback(
+    (texts, defaults) =>
+      update((prev) => {
+        let elements = prev.elements;
+        for (const [role, text] of Object.entries(texts)) {
+          if (elements.some((el) => el.role === role)) {
+            elements = elements.map((el) => (el.role === role ? { ...el, text } : el));
+          } else {
+            elements = [...elements, { ...defaults[role], text, id: newId() }];
+          }
+        }
+        return { ...prev, edited: true, elements };
+      }),
     [update]
   );
 
@@ -160,7 +197,9 @@ export function useCard() {
     updateElement,
     updateRole,
     addElement,
+    applyTexts,
     removeElement,
+    photosNotSaved,
     setBackground,
     startOver,
   };

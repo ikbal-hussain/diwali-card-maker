@@ -205,7 +205,10 @@ export async function prepareUpload(file, maxSide = 1200) {
     c.width = Math.round(img.naturalWidth * s);
     c.height = Math.round(img.naturalHeight * s);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    return { src: c.toDataURL("image/jpeg", 0.85), aspect: c.height / c.width };
+    // Keep transparency for cut-outs/logos; JPEG for ordinary photos (smaller).
+    const mayHaveAlpha = /png|webp|gif|svg/.test(file.type);
+    const src = mayHaveAlpha ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.85);
+    return { src, aspect: c.height / c.width };
   } finally {
     URL.revokeObjectURL(url);
   }

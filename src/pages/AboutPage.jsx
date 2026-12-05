@@ -18,7 +18,7 @@ const FAQ = [
     "Tap “Share card” on your phone and choose WhatsApp. The finished image is attached automatically. On a computer, tap “Download card” and attach the image in WhatsApp Web.",
   ],
   ["Can I write my Diwali wishes in Hindi?", "Yes. Type in Hindi, pick a Hindi font, or ask the AI to write your wishes in Hindi or Hinglish."],
-  ["Are my photos uploaded anywhere?", "No. Photos are processed on your device and are never uploaded. Only the AI wish writer sends the recipient's name you type."],
+  ["Are my photos uploaded anywhere?", "No. Photos are processed on your device and are never uploaded. Only if you use the AI wish writer are the names you type (who it's for and who it's from) sent to our AI provider to write your wishes."],
   ["What size is the downloaded card?", "Cards are saved as a sharp 1080 × 1440 pixel JPG, perfect for WhatsApp, Instagram stories and printing."],
 ];
 

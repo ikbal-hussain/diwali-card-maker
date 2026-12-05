@@ -50,15 +50,25 @@ export default function AiSheet({ onClose, onResult }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const firstInput = useRef(null);
+  const request = useRef(null);
+  // Keep the latest onClose without re-running the mount effect on every
+  // parent render (that would steal focus while typing).
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const set = (k) => (v) => setPrefs((p) => ({ ...p, [k]: v }));
 
   useEffect(() => {
     // Only auto-focus with a mouse; on phones it would pop the keyboard over the options.
     if (window.matchMedia?.("(pointer: fine)").matches) firstInput.current?.focus({ preventScroll: true });
-    const onKey = (e) => e.key === "Escape" && onClose();
+    const onKey = (e) => e.key === "Escape" && onCloseRef.current();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      // Closing the sheet cancels a pending request, so a late answer can't
+      // overwrite text the user typed after they cancelled.
+      request.current?.abort();
+    };
+  }, []);
 
   const generate = async (e) => {
     e.preventDefault();
@@ -69,20 +79,29 @@ export default function AiSheet({ onClose, onResult }) {
     } catch {
       /* ignore */
     }
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
     try {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(prefs),
+        signal: controller.signal,
       });
       const data = await res.json().catch(() => ({}));
+      if (controller.signal.aborted) return;
       if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
       onResult(data);
       onClose();
     } catch (err) {
-      setError(err.message === "Failed to fetch" ? "You seem to be offline. Check your connection." : err.message);
+      if (controller.signal.aborted) return;
+      // fetch() network failures are TypeErrors with browser-specific text
+      // ("Failed to fetch", Safari "Load failed", Firefox "NetworkError…").
+      const offline = err instanceof TypeError || navigator.onLine === false;
+      setError(offline ? "You seem to be offline. Check your connection and try again." : err.message);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   };
 
