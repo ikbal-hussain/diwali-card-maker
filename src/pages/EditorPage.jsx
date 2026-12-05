@@ -6,7 +6,7 @@ import TextPanel from "../components/TextPanel";
 import SelectionBar from "../components/SelectionBar";
 import { TemplatesPanel, StickersPanel, PhotoPanel } from "../components/Panels";
 import Celebration from "../components/Celebration";
-import { renderCardBlob } from "../lib/cardRenderer";
+import { renderCardBlob, clampPosition } from "../lib/cardRenderer";
 import { canShareFiles, downloadBlob, shareBlob } from "../lib/share";
 import { useSeo } from "../hooks/useSeo";
 
@@ -132,6 +132,37 @@ export default function EditorPage({ cardApi }) {
     }
   };
 
+  // Keyboard shortcuts for computers (phones never fire these without a keyboard).
+  useEffect(() => {
+    const onKey = (e) => {
+      const t = e.target;
+      if (t instanceof Element && t.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        cardApi.undo();
+        return;
+      }
+      if (!selected || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "Escape") {
+        setSelectedId(null);
+      } else if (e.key === "Delete" || e.key === "Backspace") {
+        e.preventDefault();
+        cardApi.removeElement(selected.id);
+        setSelectedId(null);
+      } else if (e.key.startsWith("Arrow")) {
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : 2;
+        const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
+        const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
+        if (!e.repeat) cardApi.checkpoint(); // one undo step per press / hold
+        const { x, y } = clampPosition(selected, selected.x + dx, selected.y + dy);
+        cardApi.updateElement(selected.id, { x, y }, { commit: false });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected, cardApi]);
+
   const openTab = (id) => {
     setTab(id);
     panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -146,7 +177,10 @@ export default function EditorPage({ cardApi }) {
     <div className="editor">
       <section className="editor-stage" aria-label="Your card">
         <h1 className="editor-title">Make your Diwali card</h1>
-        <p className="hint stage-tip">Drag to move · tap an item to resize or delete</p>
+        <p className="hint stage-tip">
+          <span className="only-touch">Drag to move · tap an item to resize or delete</span>
+          <span className="only-mouse">Drag to move · click an item to resize · Delete removes it</span>
+        </p>
         <div className="stage-frame">
           <CardStage
             card={card}
@@ -179,7 +213,7 @@ export default function EditorPage({ cardApi }) {
           />
         ) : (
           <div className="stage-tools">
-            <button className="btn-link" onClick={cardApi.undo} disabled={!cardApi.canUndo}>
+            <button className="btn-link" onClick={cardApi.undo} disabled={!cardApi.canUndo} title="Undo (Ctrl/⌘ + Z)">
               <FaUndo aria-hidden /> Undo
             </button>
             <button
@@ -197,6 +231,27 @@ export default function EditorPage({ cardApi }) {
             </button>
           </div>
         )}
+        <div className="action-bar">
+          <p className="status" role="status" aria-live="polite">
+            {status}
+          </p>
+          <div className="action-buttons">
+            {shareReady ? (
+              <>
+                <button className="btn btn-ghost" onClick={download} disabled={busy} aria-label="Save image">
+                  <FaDownload aria-hidden /> Save
+                </button>
+                <button className="btn btn-primary" onClick={share} disabled={busy}>
+                  {busy ? <span className="spinner" aria-hidden /> : <FaWhatsapp aria-hidden />} Share card
+                </button>
+              </>
+            ) : (
+              <button className="btn btn-primary" onClick={download} disabled={busy}>
+                {busy ? <span className="spinner" aria-hidden /> : <FaDownload aria-hidden />} Download card
+              </button>
+            )}
+          </div>
+        </div>
       </section>
 
       <section className="editor-panel" ref={panelRef} aria-label="Edit your card">
@@ -242,27 +297,6 @@ export default function EditorPage({ cardApi }) {
         </ol>
       </section>
 
-      <div className="action-bar">
-        <p className="status" role="status" aria-live="polite">
-          {status}
-        </p>
-        <div className="action-buttons">
-          {shareReady ? (
-            <>
-              <button className="btn btn-ghost" onClick={download} disabled={busy} aria-label="Save image">
-                <FaDownload aria-hidden /> Save
-              </button>
-              <button className="btn btn-primary" onClick={share} disabled={busy}>
-                {busy ? <span className="spinner" aria-hidden /> : <FaWhatsapp aria-hidden />} Share card
-              </button>
-            </>
-          ) : (
-            <button className="btn btn-primary" onClick={download} disabled={busy}>
-              {busy ? <span className="spinner" aria-hidden /> : <FaDownload aria-hidden />} Download card
-            </button>
-          )}
-        </div>
-      </div>
     </div>
   );
 }

@@ -44,7 +44,10 @@ export function StickersPanel({ onAdd }) {
           </button>
         ))}
       </div>
-      <p className="hint">Tap to add, then drag it on the card. Tap a sticker on the card to resize or delete it.</p>
+      <p className="hint">
+        <span className="only-touch">Tap to add, then drag it on the card. Tap a sticker on the card to resize or delete it.</span>
+        <span className="only-mouse">Click to add, then drag it on the card. Click a sticker on the card to resize it, or press Delete to remove it.</span>
+      </p>
     </div>
   );
 }
@@ -106,7 +109,10 @@ export function PhotoPanel({ card, onAddPhoto, onSetBackground, photosNotSaved }
           Your photos are too big to keep if you close this page. Share or save your card before leaving.
         </p>
       )}
-      <p className="hint">Photos stay on your phone. Nothing is uploaded.</p>
+      <p className="hint">
+        <span className="only-touch">Photos stay on your phone. Nothing is uploaded.</span>
+        <span className="only-mouse">Photos stay on your computer. Nothing is uploaded.</span>
+      </p>
     </div>
   );
 }
